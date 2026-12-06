@@ -21,11 +21,12 @@ from .utils import cargar
 
 
 def configurar_entorno(raw=config.NNUNET_RAW, pre=config.NNUNET_PREPROCESSED,
-                       res=config.NNUNET_RESULTS, n_proc=None):
+                       res=config.NNUNET_RESULTS, n_proc=None, compilar=False):
     """Variables de entorno que lee nnU-Net (también las heredan los comandos `!nnUNetv2_...`).
 
     n_proc: procesos para la aumentación de datos; por defecto, todos los CPU de la máquina
     (T4: 2, L4/A100: más). Devuelve ese número para usarlo en los `-np` de los comandos.
+    compilar: activa torch.compile (el default de nnU-Net); conviene en L4/A100, no en T4.
     """
     n_proc = n_proc or os.cpu_count() or 2
     for d in (raw, pre, res):
@@ -34,7 +35,7 @@ def configurar_entorno(raw=config.NNUNET_RAW, pre=config.NNUNET_PREPROCESSED,
     os.environ['nnUNet_preprocessed'] = pre
     os.environ['nnUNet_results'] = res
     os.environ['nnUNet_n_proc_DA'] = str(n_proc)
-    os.environ['nnUNet_compile'] = 'f'  # torch.compile no aporta en una T4
+    os.environ['nnUNet_compile'] = 't' if compilar else 'f'
     return n_proc
 
 
@@ -81,7 +82,8 @@ def instalar_trainer(epocas=config.NNUNET_EPOCAS, guardar_cada=config.NNUNET_GUA
     return nombre
 
 
-def convertir_dataset(pares, split, raw_dir=config.NNUNET_RAW, nombre=config.NNUNET_NOMBRE):
+def convertir_dataset(pares, split, raw_dir=config.NNUNET_RAW, nombre=config.NNUNET_NOMBRE,
+                      etiqueta='utero', descripcion='UT-EndoMRI D2, T2FS, máscara de útero'):
     """Arma el dataset en formato nnU-Net v2.
 
     train + val -> imagesTr/labelsTr (el split en sí se fija después con escribir_splits).
@@ -115,11 +117,11 @@ def convertir_dataset(pares, split, raw_dir=config.NNUNET_RAW, nombre=config.NNU
 
     dataset = {
         'channel_names': {'0': 'MRI'},          # MRI -> z-score por imagen
-        'labels': {'background': 0, 'utero': 1},
+        'labels': {'background': 0, etiqueta: 1},
         'numTraining': len(grupos['Tr']),
         'file_ending': '.nii.gz',
         'name': nombre,
-        'description': 'UT-EndoMRI D2, T2FS, máscara de útero',
+        'description': descripcion,
     }
     with open(os.path.join(base, 'dataset.json'), 'w') as f:
         json.dump(dataset, f, indent=2)

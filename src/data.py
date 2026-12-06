@@ -13,16 +13,16 @@ from . import config
 from .preprocessing import aumentar
 
 
-def buscar_pares(d2_dir=config.D2_DIR):
-    """Pacientes con T2FS + máscara de útero del mismo tamaño."""
+def buscar_pares(d2_dir=config.D2_DIR, estructura='ut'):
+    """Pacientes con T2FS + máscara del mismo tamaño ('ut' = útero, 'ov' = ovario)."""
     pares, descartados = {}, []
     for p in sorted(os.listdir(d2_dir)):
         carpeta = os.path.join(d2_dir, p)
         img = os.path.join(carpeta, f'{p}_T2FS.nii.gz')
-        ut = glob.glob(os.path.join(carpeta, f'{p}_ut*.nii.gz'))
-        if os.path.exists(img) and ut:
-            if nib.load(img).shape == nib.load(ut[0]).shape:
-                pares[p] = {'img': img, 'msk': ut[0]}
+        msk = sorted(glob.glob(os.path.join(carpeta, f'{p}_{estructura}*.nii.gz')))
+        if os.path.exists(img) and msk:
+            if nib.load(img).shape == nib.load(msk[0]).shape:
+                pares[p] = {'img': img, 'msk': msk[0]}
             else:
                 descartados.append(p)
     return pares, descartados
