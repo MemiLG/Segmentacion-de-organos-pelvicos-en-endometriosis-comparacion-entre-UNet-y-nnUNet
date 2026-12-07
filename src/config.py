@@ -38,3 +38,10 @@ NNUNET_GUARDAR_CADA = 10  # épocas entre checkpoints (nnU-Net trae 50 por defec
 NNUNET_RAW = '/content/nnUNet_raw'                    # local: se rearma en cada sesión
 NNUNET_PREPROCESSED = '/content/nnUNet_preprocessed'  # local: rápido de leer
 NNUNET_RESULTS = os.path.join(DATA_DIR, 'nnUNet_results')  # en Drive: sobrevive a los cortes
+
+# nnU-Net de ovario (notebook nnUNet_ResEncM_Ovario.ipynb): mismo preset, carpetas propias
+OUT_DIR_OV = os.path.join(DATA_DIR, 'procesado_T2FS_ov')                 # UNet de ovario (split, CSV)
+NNUNET_OV_ID = 502
+NNUNET_OV_NOMBRE = 'Dataset502_OvarioT2FS'
+NNUNET_OV_OUT_DIR = os.path.join(DATA_DIR, 'nnUNet_ovario')              # split, tablas, figuras
+NNUNET_OV_RESULTS = os.path.join(NNUNET_OV_OUT_DIR, 'nnUNet_results')    # modelo y predicciones
