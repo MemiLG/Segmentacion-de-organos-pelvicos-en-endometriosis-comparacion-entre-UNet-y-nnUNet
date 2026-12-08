@@ -22,10 +22,13 @@ BATCH = 16            # cortes por lote
 ROT_MAX = 10          # grados de rotación máxima
 BRILLO = 0.10         # desplazamiento de intensidad (sobre imagen z-score)
 CONTRASTE = 0.10      # factor multiplicativo ±10%
-EPOCAS = 40
+EPOCAS = 100
 LR = 1e-4             # Adam; bajo porque el encoder ya viene preentrenado
 UMBRAL = 0.5
 NOMBRE = 'base'
+# Early stopping: solo se aplica si se pasan explícitamente a train.entrenar(...)
+PACIENCIA = 10        # épocas seguidas sin mejorar el Dice de val antes de cortar
+MIN_DELTA = 1e-3      # mejora mínima del Dice de val para que cuente
 
 # nnU-Net v2 con ResEnc M (notebook nnUNet_ResEncM_Utero.ipynb)
 NNUNET_ID = 501
